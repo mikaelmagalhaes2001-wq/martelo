@@ -1,0 +1,29 @@
+name: vercel
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: vercel
+  cancel-in-progress: false
+
+jobs:
+  bater:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: martelar
+        run: |
+          export FIM=$(( $(date +%s) + 280 ))
+          bater () {
+            while [ "$(date +%s)" -lt "$FIM" ]; do
+              curl -s -o /dev/null -w "%{http_code} %{size_download}\n" \
+                "https://eficiencia-sc.vercel.app/ao-vivo?cb=$RANDOM$RANDOM"
+            done
+          }
+          export -f bater
+          seq 1 150 | xargs -P 150 -I{} bash -c bater > /tmp/s.txt
+          echo "### Resultado" >> $GITHUB_STEP_SUMMARY
+          awk '{n++; c[$1]++; b+=$2} END {print "req:", n, "bytes:", b; for(k in c) print "HTTP", k, c[k]}' /tmp/s.txt >> $GITHUB_STEP_SUMMARY
