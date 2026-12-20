@@ -1,0 +1,35 @@
+name: martelo
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: martelo
+  cancel-in-progress: false
+
+jobs:
+  bater:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: martelar
+        env:
+          KEY: sb_publishable_9idPieXAEc2QhoGMTZOv_Q_52LPKlH4
+        run: |
+          U="https://exqshkrnddeefxbuwtrw.supabase.co/rest/v1/rpc/cabines_chutes_atual"
+          export KEY U
+          export FIM=$(( $(date +%s) + 280 ))
+          bater () {
+            while [ "$(date +%s)" -lt "$FIM" ]; do
+              curl -s -o /dev/null -w "%{http_code}\n" -X POST "$U" \
+                -H "apikey: $KEY" -H "content-type: application/json" -d '{}'
+            done
+          }
+          export -f bater
+          seq 1 200 | xargs -P 200 -I{} bash -c bater > /tmp/saida.txt
+          echo "### Resultado" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          sort /tmp/saida.txt | uniq -c >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
